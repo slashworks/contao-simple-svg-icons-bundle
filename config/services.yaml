@@ -1,0 +1,25 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $projectDir: '%kernel.project_dir%'
+
+    Slashworks\ContaoSimpleSvgIconsBundle\:
+        resource: ../src/
+        exclude:
+            - ../src/ContaoManager/
+            - ../src/Widget/
+            - ../src/ContaoSimpleSvgIconsBundle.php
+            - ../src/SimpleSvgIcons.php
+
+    # Backwards compatibility: options_callback => [General::class, 'getIcons']
+    Slashworks\ContaoSimpleSvgIconsBundle\DataContainer\General:
+        public: true
+
+    # Used by the SvgIconSelect widget and the deprecated SimpleSvgIcons facade
+    Slashworks\ContaoSimpleSvgIconsBundle\Svg\SpriteIconRenderer:
+        public: true
+
+    Slashworks\ContaoSimpleSvgIconsBundle\Svg\SvgSpriteRepository:
+        public: true

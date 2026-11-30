@@ -1,0 +1,61 @@
+name: CI
+
+on:
+    push:
+        branches: [master]
+    pull_request: ~
+
+permissions:
+    contents: read
+
+jobs:
+    coding-style:
+        name: Coding style & static analysis
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: 8.3
+                  extensions: dom, gd, intl, simplexml
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+
+            - name: ECS
+              run: vendor/bin/ecs check --no-progress-bar
+
+            - name: PHPStan
+              run: vendor/bin/phpstan analyse --no-progress
+
+    tests:
+        name: PHP ${{ matrix.php }} / Contao ${{ matrix.contao }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: '8.1', contao: '5.3.*' }
+                    - { php: '8.2', contao: '5.3.*' }
+                    - { php: '8.3', contao: '5.3.*' }
+                    - { php: '8.4', contao: '5.3.*' }
+                    - { php: '8.3', contao: '5.7.*' }
+                    - { php: '8.4', contao: '5.7.*' }
+                    - { php: '8.5', contao: '5.7.*' }
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: dom, gd, intl, simplexml
+                  coverage: none
+
+            - name: Require Contao ${{ matrix.contao }}
+              run: composer require --no-update --no-interaction contao/core-bundle:"${{ matrix.contao }}"
+
+            - uses: ramsey/composer-install@v3
+
+            - name: PHPUnit
+              run: vendor/bin/phpunit

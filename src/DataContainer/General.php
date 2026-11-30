@@ -1,29 +1,40 @@
 <?php
 
+declare(strict_types=1);
+
+/*
+ * This file is part of Contao Simple SVG Icons Bundle.
+ *
+ * (c) slashworks
+ *
+ * @license LGPL-3.0-or-later
+ */
+
 namespace Slashworks\ContaoSimpleSvgIconsBundle\DataContainer;
 
-use Contao\Backend;
-use Slashworks\ContaoSimpleSvgIconsBundle\SimpleSvgIcons;
+use Slashworks\ContaoSimpleSvgIconsBundle\Svg\SvgSpriteRepository;
 
-class General extends Backend
+/**
+ * Options callback for the svgiconselect widget: 'options_callback' =>
+ * [General::class, 'getIcons'].
+ */
+class General
 {
-
-    public function getIcons()
+    public function __construct(private readonly SvgSpriteRepository $repository)
     {
-        $icons = array();
+    }
 
-        $iconFiles = SimpleSvgIcons::getSvgIconFiles();
-        if (empty($iconFiles)) {
-            return $icons;
-        }
+    /**
+     * @return array<string, string>
+     */
+    public function getIcons(): array
+    {
+        $icons = [];
 
-        foreach ($iconFiles as $iconFile) {
-            foreach ($iconFile['symbols'] as $symbol) {
-                $icons[$symbol] = $symbol;
-            }
+        foreach ($this->repository->getAllSymbolIds() as $symbolId) {
+            $icons[$symbolId] = $symbolId;
         }
 
         return $icons;
     }
-
 }

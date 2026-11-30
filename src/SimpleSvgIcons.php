@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of Contao Simple SVG Icons Bundle.
  *
@@ -11,128 +13,58 @@
 namespace Slashworks\ContaoSimpleSvgIconsBundle;
 
 use Contao\FilesModel;
-use Contao\LayoutModel;
-use Contao\StringUtil;
-use Contao\ThemeModel;
 use Contao\System;
+use Slashworks\ContaoSimpleSvgIconsBundle\Svg\SvgSpriteRepository;
 
+/**
+ * @deprecated since 3.2, to be removed in 4.0; use the SvgSpriteRepository service instead
+ */
 class SimpleSvgIcons
 {
     /**
-     * Get all SVG files that were selected in the active theme.
-     *
-     * @return array
+     * @return list<array{path: string, symbols: list<string>}>
      */
-    public static function getSvgIconFiles()
+    public static function getSvgIconFiles(): array
     {
-        $svgSymbols = [];
+        trigger_deprecation('slashworks/contao-simple-svg-icons-bundle', '3.2', 'Using "%s" is deprecated, use the "%s" service instead.', __METHOD__, SvgSpriteRepository::class);
 
-        $themes = ThemeModel::findAll();
-        if ($themes === null) {
-            return $svgSymbols;
-        }
-
-        while ($themes->next()) {
-            $files = StringUtil::deserialize($themes->iconFiles);
-            if (empty($files)) {
-                continue;
-            }
-
-            foreach ($files as $fileHash) {
-                // Get object file.
-                $fileModel = FilesModel::findByUuid($fileHash);
-                $rootDir = System::getContainer()->getParameter('kernel.project_dir');
-
-                if (!file_exists($rootDir . '/' . $fileModel->path)) {
-                    continue;
-                }
-
-                if ('svg' !== $fileModel->extension) {
-                    continue;
-                }
-
-                $svgSymbols[] = self::getSvgSymbolsFromFile($fileModel);
-            }
-        }
-
-        return $svgSymbols;
+        return array_map(
+            static fn (array $file): array => ['path' => $file['path'], 'symbols' => array_map('strval', array_keys($file['symbols']))],
+            self::getRepository()->getSpriteFiles(),
+        );
     }
 
     /**
-     * Generate an array of symbols that are used in the SVG file.
-     *
-     * @param FilesModel $fileModel
-     *
-     * @return array
+     * @return array{path: string, symbols: list<string>}
      */
-    public static function getSvgSymbolsFromFile($fileModel)
+    public static function getSvgSymbolsFromFile(FilesModel $fileModel): array
     {
-        $filePath = $fileModel->path;
-        $symbolIds = [];
+        trigger_deprecation('slashworks/contao-simple-svg-icons-bundle', '3.2', 'Using "%s" is deprecated, use the "%s" service instead.', __METHOD__, SvgSpriteRepository::class);
 
-        // Iterate over each <symbol>-Tag in the SVG file an get the value of the id-attribute.
-        $xml = simplexml_load_file($filePath);
-        foreach ($xml->symbol as $symbol) {
-            $symbolIds[] = (string) $symbol->attributes()->id;
-        }
+        $file = self::getRepository()->parseSpriteFile($fileModel->path);
 
         return [
-            'path' => $filePath,
-            'symbols' => $symbolIds,
+            'path' => $fileModel->path,
+            'symbols' => null === $file ? [] : array_map('strval', array_keys($file['symbols'])),
         ];
     }
 
-    /**
-     * Get the viewbox attribute from an svg icon sprite file for a given symbol id.
-     *
-     * @param string $path
-     * @param string $symbol
-     *
-     * @return string
-     */
-    public static function getViewboxForFileAndSymbol($path, $symbol)
+    public static function getViewboxForFileAndSymbol(string $path, string $symbol): string
     {
-        $viewbox = '';
+        trigger_deprecation('slashworks/contao-simple-svg-icons-bundle', '3.2', 'Using "%s" is deprecated, use the "%s" service instead.', __METHOD__, SvgSpriteRepository::class);
 
-        $xml = simplexml_load_file($path);
-        foreach ($xml->symbol as $xmlSymbol) {
-            $symbolId = (string) $xmlSymbol->attributes()->id;
-
-            if ($symbolId !== $symbol) {
-                continue;
-            }
-
-            $viewbox = (string) $xmlSymbol->attributes()->viewBox;
-            break;
-        }
-
-        return $viewbox;
+        return self::getRepository()->parseSpriteFile($path)['symbols'][$symbol]['viewBox'] ?? '';
     }
 
-
-    /**
-     * Get the title attribute from an svg icon sprite file for a given symbol id.
-     *
-     * @param $path
-     * @param $symbol
-     * @return string
-     */
-    public static function getTitleForFileAndSymbol($path, $symbol)
+    public static function getTitleForFileAndSymbol(string $path, string $symbol): string
     {
-        $title = '';
+        trigger_deprecation('slashworks/contao-simple-svg-icons-bundle', '3.2', 'Using "%s" is deprecated, use the "%s" service instead.', __METHOD__, SvgSpriteRepository::class);
 
-        $xml = simplexml_load_file($path);
-        foreach ($xml->symbol as $xmlSymbol) {
-            $symbolId = (string) $xmlSymbol->attributes()->id;
+        return self::getRepository()->parseSpriteFile($path)['symbols'][$symbol]['title'] ?? '';
+    }
 
-            if ($symbolId !== $symbol) {
-                continue;
-            }
-
-            $title = (string) $xmlSymbol->attributes()->title;
-            break;
-        }
-
-        return $title;
+    private static function getRepository(): SvgSpriteRepository
+    {
+        return System::getContainer()->get(SvgSpriteRepository::class);
     }
 }

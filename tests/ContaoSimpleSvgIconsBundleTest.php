@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of Contao Simple SVG Icons Bundle.
  *
@@ -15,10 +17,13 @@ use Slashworks\ContaoSimpleSvgIconsBundle\ContaoSimpleSvgIconsBundle;
 
 class ContaoSimpleSvgIconsBundleTest extends TestCase
 {
-    public function testCanBeInstantiated()
+    public function testReturnsTheBundleRootAsPath(): void
     {
         $bundle = new ContaoSimpleSvgIconsBundle();
 
-        $this->assertInstanceOf('Slashworks\ContaoSimpleSvgIconsBundle\ContaoSimpleSvgIconsBundle', $bundle);
+        $this->assertSame(\dirname(__DIR__), $bundle->getPath());
+        $this->assertFileExists($bundle->getPath().'/config/services.yaml');
+        $this->assertDirectoryExists($bundle->getPath().'/contao');
+        $this->assertFileExists($bundle->getPath().'/public/backend/backend.css');
     }
 }
